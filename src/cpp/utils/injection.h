@@ -6,21 +6,46 @@
 
 using namespace std;
 
-// Inject colored dye at grid position with linear falloff brush
-// Linear falloff (1 - distance/radius) creates smoother, gentler painting
-// than Gaussian. Clamps values to prevent overflow.
+// Base class for a round brush used to add dye or velocity
+class Brush {
+public:
+    // Creates a brush; throws ConfigError if the radius is not positive
+    explicit Brush(int radius);
+    virtual ~Brush();
+
+    // Returns the brush radius in cells
+    int radius() const { return radius_; }
+
+    // Returns how strong the brush is at a distance from its center
+    virtual float falloff(float dist) const = 0;
+
+protected:
+    int radius_;
+};
+
+// Brush that fades out in a straight line toward its edge (used for dye)
+class LinearBrush : public Brush {
+public:
+    using Brush::Brush;
+    float falloff(float dist) const override;
+};
+
+// Brush that fades out smoothly like a bell curve (used for velocity)
+class GaussianBrush : public Brush {
+public:
+    using Brush::Brush;
+    float falloff(float dist) const override;
+};
+
+// Adds colored dye around (i, j), capped at 1
 void inject_dye(Field& dye_r, Field& dye_g, Field& dye_b,
-                int i, int j, float r, float g, float b, float amount, int radius);
+                int i, int j, float r, float g, float b, float amount, const Brush& brush);
 
-// Inject velocity impulse at grid position with Gaussian smooth brush
-// Creates momentum transfer from mouse/touch input.
-// Gaussian falloff prevents sharp discontinuities in velocity field.
+// Adds a velocity push around (i, j)
 void inject_velocity(Field& u, Field& v,
-                     int i, int j, float vel_u, float vel_v, int radius);
+                     int i, int j, float vel_u, float vel_v, const Brush& brush);
 
-// Fade dye over time to simulate natural dissipation
-// Prevents dye from accumulating forever.
-// Clamps very small values to zero to prevent lingering artifacts.
+// Fades dye and removes very small values
 void dissipate_dye(Field& dye, float rate);
 
 #endif // INJECTION_H
