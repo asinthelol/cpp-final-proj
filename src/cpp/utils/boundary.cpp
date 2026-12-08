@@ -1,6 +1,6 @@
 #include "utils/boundary.h"
 
-void set_boundary_conditions(vector<float>& u, vector<float>& v) {
+void set_boundary_conditions(Field& u, Field& v) {
     for (int j = 0; j < NY; ++j) {
         u[idx(0, j)] = u[idx(NX - 1, j)] = 0.0f;
         v[idx(0, j)] = v[idx(NX - 1, j)] = 0.0f;
@@ -11,7 +11,7 @@ void set_boundary_conditions(vector<float>& u, vector<float>& v) {
     }
 }
 
-void set_pressure_boundary(vector<float>& p) {
+void set_pressure_boundary(Field& p) {
     for (int j = 0; j < NY; ++j) {
         p[idx(0, j)] = p[idx(1, j)];
         p[idx(NX - 1, j)] = p[idx(NX - 2, j)];
