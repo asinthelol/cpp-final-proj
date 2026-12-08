@@ -65,8 +65,11 @@ void inject_fluid(int grid_x, int grid_y, float vel_x, float vel_y,
         return;
     }
     
-    inject_velocity(u, v, grid_x, grid_y, vel_x, vel_y, brush_radius);
-    inject_dye(dye_r, dye_g, dye_b, grid_x, grid_y, color_r, color_g, color_b, dye_amount, brush_radius);
+    GaussianBrush velocity_brush(brush_radius);
+    LinearBrush dye_brush(brush_radius);
+
+    inject_velocity(u, v, grid_x, grid_y, vel_x, vel_y, velocity_brush);
+    inject_dye(dye_r, dye_g, dye_b, grid_x, grid_y, color_r, color_g, color_b, dye_amount, dye_brush);
 }
 
 // Standalone C++ testing
