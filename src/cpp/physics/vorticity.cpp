@@ -1,7 +1,7 @@
 #include "physics/vorticity.h"
 #include <cmath>
 
-void compute_vorticity(const vector<float>& u, const vector<float>& v, vector<float>& vort) {
+void compute_vorticity(const Field& u, const Field& v, Field& vort) {
     for (int j = 1; j < NY - 1; j++) {
         for (int i = 1; i < NX - 1; i++) {
             float dv_dx = 0.5f * (v[idx(i + 1, j)] - v[idx(i - 1, j)]);
@@ -11,8 +11,8 @@ void compute_vorticity(const vector<float>& u, const vector<float>& v, vector<fl
     }
 }
 
-void apply_vorticity_confinement(vector<float>& u, vector<float>& v,
-                                 const vector<float>& vort, float strength, float dt) {
+void apply_vorticity_confinement(Field& u, Field& v,
+                                 const Field& vort, float strength, float dt) {
     for (int j = 2; j < NY - 2; j++) {
         for (int i = 2; i < NX - 2; i++) {
             // Direction toward stronger spin

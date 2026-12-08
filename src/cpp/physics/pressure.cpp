@@ -1,7 +1,7 @@
 #include "physics/pressure.h"
 #include "utils/boundary.h"
 
-void compute_divergence(const vector<float>& u, const vector<float>& v, vector<float>& divergence) {
+void compute_divergence(const Field& u, const Field& v, Field& divergence) {
     for (int j = 1; j < NY - 1; j++) {
         for (int i = 1; i < NX - 1; i++) {
             float du = u[idx(i + 1, j)] - u[idx(i - 1, j)];
@@ -11,8 +11,8 @@ void compute_divergence(const vector<float>& u, const vector<float>& v, vector<f
     }
 }
 
-void solve_pressure(vector<float>& pressure, const vector<float>& divergence) {
-    vector<float> p_new = pressure;
+void solve_pressure(Field& pressure, const Field& divergence) {
+    Field p_new = pressure;
 
     for (int iter = 0; iter < 10; iter++) {
         // Each cell becomes the average of its neighbors minus divergence
@@ -30,7 +30,7 @@ void solve_pressure(vector<float>& pressure, const vector<float>& divergence) {
     }
 }
 
-void project(vector<float>& u, vector<float>& v, const vector<float>& pressure) {
+void project(Field& u, Field& v, const Field& pressure) {
     float scale = 0.5f / DX / DENSITY;
     for (int j = 1; j < NY - 1; j++) {
         for (int i = 1; i < NX - 1; i++) {

@@ -3,8 +3,8 @@
 #include <algorithm>
 
 // Trace back from cell (i, j) and bilinearly sample the field there
-static float sample_back(const vector<float>& field,
-                         const vector<float>& u, const vector<float>& v,
+static float sample_back(const Field& field,
+                         const Field& u, const Field& v,
                          int i, int j, float dt) {
     // Where the fluid at this cell came from, in grid units
     float x = i - u[idx(i, j)] * dt / DX;
@@ -26,8 +26,8 @@ static float sample_back(const vector<float>& field,
            sx * sy * field[idx(i0 + 1, j0 + 1)];
 }
 
-void advect(vector<float>& u, vector<float>& v,
-            vector<float>& u_new, vector<float>& v_new, float dt) {
+void advect(Field& u, Field& v,
+            Field& u_new, Field& v_new, float dt) {
     for (int j = 1; j < NY - 1; ++j) {
         for (int i = 1; i < NX - 1; ++i) {
             u_new[idx(i, j)] = sample_back(u, u, v, i, j, dt);
@@ -39,8 +39,8 @@ void advect(vector<float>& u, vector<float>& v,
     set_boundary_conditions(u, v);
 }
 
-void advect_dye(vector<float>& dye, vector<float>& dye_new,
-                const vector<float>& u, const vector<float>& v, float dt) {
+void advect_dye(Field& dye, Field& dye_new,
+                const Field& u, const Field& v, float dt) {
     for (int j = 1; j < NY - 1; ++j) {
         for (int i = 1; i < NX - 1; ++i) {
             dye_new[idx(i, j)] = sample_back(dye, u, v, i, j, dt);
