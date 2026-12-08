@@ -1,6 +1,9 @@
 @echo off
 REM Build script for compiling C++ to WebAssembly using Emscripten
 
+REM Run from the project root, no matter where the script is called from
+cd /d "%~dp0.."
+
 echo Checking for Emscripten...
 
 REM Try to find emcc in PATH
@@ -40,7 +43,6 @@ if %ERRORLEVEL% NEQ 0 (
   echo   2. Activate environment: .\emsdk\emsdk_env.bat
   echo.
   echo Or add emsdk to your PATH permanently.
-  pause
   exit /b 1
 )
 
@@ -55,7 +57,10 @@ echo Compiling fluid simulation to WebAssembly...
 echo.
 
 REM Compile C++ to WebAssembly
-call emcc src\cpp\wasm_bindings.cpp ^
+REM em++ links the C++ standard library (emcc does not)
+REM -fexceptions lets the bindings catch C++ errors instead of aborting
+call em++ src\cpp\bindings\wasm_bindings.cpp ^
+  src\cpp\core\field.cpp ^
   src\cpp\core\state.cpp ^
   src\cpp\utils\boundary.cpp ^
   src\cpp\physics\advection.cpp ^
@@ -63,10 +68,11 @@ call emcc src\cpp\wasm_bindings.cpp ^
   src\cpp\physics\pressure.cpp ^
   src\cpp\physics\vorticity.cpp ^
   src\cpp\utils\injection.cpp ^
-  src\cpp\simulation.cpp ^
+  src\cpp\simulation\simulation.cpp ^
   -I src\cpp ^
   -o %OUTPUT_DIR%\fluid_physics.js ^
   -O3 ^
+  -fexceptions ^
   -s WASM=1 ^
   -s MODULARIZE=1 ^
   -s EXPORT_NAME="createFluidModule" ^
@@ -77,7 +83,9 @@ call emcc src\cpp\wasm_bindings.cpp ^
   -s EXPORT_ES6=0 ^
   --bind
 
-if %ERRORLEVEL% EQU 0 (
+set BUILD_RESULT=%ERRORLEVEL%
+
+if %BUILD_RESULT% EQU 0 (
   echo.
   echo ========================================
   echo Build complete! Files generated:
@@ -90,9 +98,10 @@ if %ERRORLEVEL% EQU 0 (
 ) else (
   echo.
   echo ========================================
-  echo Build failed! Error code: %ERRORLEVEL%
+  echo Build failed! Error code: %BUILD_RESULT%
   echo ========================================
   echo.
 )
 
-pause
+REM Pass the result back so npm knows if the build failed
+exit /b %BUILD_RESULT%
