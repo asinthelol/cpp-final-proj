@@ -1,0 +1,32 @@
+{
+  "name": "fluid-simulation",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "postinstall": "node scripts/setup-emscripten.js && node scripts/compile-wasm.js",
+    "setup:emscripten": "node scripts/setup-emscripten.js",
+    "compile:wasm": "node scripts/compile-wasm.js",
+    "dev": "next dev",
+    "build": "npm run compile:wasm && next build",
+    "start": "next start",
+    "lint": "eslint"
+  },
+  "dependencies": {
+    "@react-three/drei": "^10.7.6",
+    "@react-three/fiber": "^9.4.0",
+    "@types/three": "^0.181.0",
+    "next": "16.0.1",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "three": "^0.181.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.0.1",
+    "sass": "^1.94.0",
+    "typescript": "^5"
+  }
+}
