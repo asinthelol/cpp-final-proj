@@ -1,5 +1,4 @@
 #include <iostream>
-#include <algorithm>
 #include <cstring>
 #include "core/config.h"
 #include "core/state.h"
@@ -14,13 +13,13 @@ using namespace std;
 
 // Initialize simulation
 void init_simulation() {
-    fill(u.begin(), u.end(), 0.0f);
-    fill(v.begin(), v.end(), 0.0f);
-    fill(dye_r.begin(), dye_r.end(), 0.0f);
-    fill(dye_g.begin(), dye_g.end(), 0.0f);
-    fill(dye_b.begin(), dye_b.end(), 0.0f);
-    fill(pressure.begin(), pressure.end(), 0.0f);
-    fill(divergence.begin(), divergence.end(), 0.0f);
+    u.fill(0.0f);
+    v.fill(0.0f);
+    dye_r.fill(0.0f);
+    dye_g.fill(0.0f);
+    dye_b.fill(0.0f);
+    pressure.fill(0.0f);
+    divergence.fill(0.0f);
 }
 
 // Run one simulation step
