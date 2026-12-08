@@ -4,6 +4,7 @@
 #include "core/state.h"
 #include "simulation/simulation.h"
 #include "utils/injection.h"
+#include "core/errors.h"
 
 #ifdef __EMSCRIPTEN__
 #include <emscripten/bind.h>
@@ -24,7 +25,13 @@ void init_simulation() {
 
 // Run one simulation step
 void step() {
-    simulate_step();
+    try {
+        simulate_step();
+    } catch (const GridMismatchError& e) {
+        // Grids are out of sync, so start over instead of crashing
+        cerr << "Grid error, resetting: " << e.what() << endl;
+        init_simulation();
+    }
 }
 
 // Get dye data pointers for rendering
@@ -65,34 +72,48 @@ void inject_fluid(int grid_x, int grid_y, float vel_x, float vel_y,
         return;
     }
     
-    GaussianBrush velocity_brush(brush_radius);
-    LinearBrush dye_brush(brush_radius);
+    try {
+        GaussianBrush velocity_brush(brush_radius);
+        LinearBrush dye_brush(brush_radius);
 
-    inject_velocity(u, v, grid_x, grid_y, vel_x, vel_y, velocity_brush);
-    inject_dye(dye_r, dye_g, dye_b, grid_x, grid_y, color_r, color_g, color_b, dye_amount, dye_brush);
+        inject_velocity(u, v, grid_x, grid_y, vel_x, vel_y, velocity_brush);
+        inject_dye(dye_r, dye_g, dye_b, grid_x, grid_y, color_r, color_g, color_b, dye_amount, dye_brush);
+    } catch (const ConfigError& e) {
+        // Bad brush settings: skip this stroke
+        cerr << "Skipped stroke: " << e.what() << endl;
+    }
 }
 
-// Standalone C++ testing
+// testing
 #ifndef __EMSCRIPTEN__
 int main() {
-    init_simulation();
-    
-    for (int j = 40; j < 60; j++) {
-        for (int i = 40; i < 60; i++) {
-            u[idx(i, j)] = 10.0f;
-            dye_r[idx(i, j)] = 1.0f;
-            dye_g[idx(i, j)] = 1.0f;
-            dye_b[idx(i, j)] = 1.0f;
+    try {
+        init_simulation();
+
+        for (int j = 40; j < 60; j++) {
+            for (int i = 40; i < 60; i++) {
+                u[idx(i, j)] = 10.0f;
+                dye_r[idx(i, j)] = 1.0f;
+                dye_g[idx(i, j)] = 1.0f;
+                dye_b[idx(i, j)] = 1.0f;
+            }
         }
-    }
-    
-    for (int step_num = 0; step_num < 1000; step_num++) {
-        step();
-        if (step_num % 100 == 0) {
-            cout << "Step " << step_num << endl;
+
+        // A stroke with radius 0 is rejected and skipped (shows ConfigError being caught)
+        inject_fluid(128, 128, 5.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0, 1.0f);
+
+        for (int step_num = 0; step_num < 1000; step_num++) {
+            step();
+            if (step_num % 100 == 0) {
+                cout << "Step " << step_num << endl;
+            }
         }
+    } catch (const SimulationError& e) {
+        // Catches any simulation error that wasn't handled above
+        cerr << "Simulation failed: " << e.what() << endl;
+        return 1;
     }
-    
+
     return 0;
 }
 #endif
