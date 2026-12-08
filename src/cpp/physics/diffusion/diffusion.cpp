@@ -1,5 +1,5 @@
-#include "physics/diffusion.h"
-#include "utils/boundary.h"
+#include "diffusion.h"
+#include "../../utils/boundary.h"
 
 // Average a cell with its four neighbors, weighted by alpha
 static float jacobi_step(const vector<float>& old, const vector<float>& cur,

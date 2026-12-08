@@ -1,4 +1,4 @@
-#include "physics/vorticity.h"
+#include "vorticity.h"
 #include <cmath>
 
 void compute_vorticity(const vector<float>& u, const vector<float>& v, vector<float>& vort) {

@@ -2,7 +2,7 @@
 #define PRESSURE_H
 
 #include <vector>
-#include "core/config.h"
+#include "../../core/config.h"
 
 using namespace std;
 
