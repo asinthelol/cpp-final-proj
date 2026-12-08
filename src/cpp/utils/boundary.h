@@ -6,9 +6,10 @@
 
 using namespace std;
 
-// Set velocity boundary conditions (no-slip walls)
-// Enforces zero velocity at domain boundaries.
-// Simulates solid walls that fluid cannot pass through.
+// Velocity is zero on the edges (like walls!)
 void set_boundary_conditions(vector<float>& u, vector<float>& v);
+
+// Pressure edges copy their inner neighbor (no push through walls)
+void set_pressure_boundary(vector<float>& p);
 
 #endif // BOUNDARY_H

@@ -25,16 +25,7 @@ void solve_pressure(vector<float>& pressure, const vector<float>& divergence) {
             }
         }
 
-        // Edges copy their inner neighbor (zero gradient)
-        for (int j = 0; j < NY; j++) {
-            p_new[idx(0, j)] = p_new[idx(1, j)];
-            p_new[idx(NX - 1, j)] = p_new[idx(NX - 2, j)];
-        }
-        for (int i = 0; i < NX; i++) {
-            p_new[idx(i, 0)] = p_new[idx(i, 1)];
-            p_new[idx(i, NY - 1)] = p_new[idx(i, NY - 2)];
-        }
-
+        set_pressure_boundary(p_new);
         pressure = p_new;
     }
 }

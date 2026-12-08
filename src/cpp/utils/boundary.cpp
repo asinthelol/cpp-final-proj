@@ -10,3 +10,14 @@ void set_boundary_conditions(vector<float>& u, vector<float>& v) {
         v[idx(i, 0)] = v[idx(i, NY - 1)] = 0.0f;
     }
 }
+
+void set_pressure_boundary(vector<float>& p) {
+    for (int j = 0; j < NY; ++j) {
+        p[idx(0, j)] = p[idx(1, j)];
+        p[idx(NX - 1, j)] = p[idx(NX - 2, j)];
+    }
+    for (int i = 0; i < NX; ++i) {
+        p[idx(i, 0)] = p[idx(i, 1)];
+        p[idx(i, NY - 1)] = p[idx(i, NY - 2)];
+    }
+}
