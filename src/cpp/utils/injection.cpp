@@ -2,7 +2,7 @@
 #include <cmath>
 #include <algorithm>
 
-void inject_dye(vector<float>& dye_r, vector<float>& dye_g, vector<float>& dye_b,
+void inject_dye(Field& dye_r, Field& dye_g, Field& dye_b,
                 int i, int j, float r, float g, float b, float amount, int radius) {
     for (int dj = -radius; dj <= radius; dj++) {
         for (int di = -radius; di <= radius; di++) {
@@ -25,7 +25,7 @@ void inject_dye(vector<float>& dye_r, vector<float>& dye_g, vector<float>& dye_b
     }
 }
 
-void inject_velocity(vector<float>& u, vector<float>& v,
+void inject_velocity(Field& u, Field& v,
                      int i, int j, float vel_u, float vel_v, int radius) {
     for (int dj = -radius; dj <= radius; dj++) {
         for (int di = -radius; di <= radius; di++) {
@@ -45,10 +45,11 @@ void inject_velocity(vector<float>& u, vector<float>& v,
     }
 }
 
-void dissipate_dye(vector<float>& dye, float rate) {
-    for (int i = 0; i < NX * NY; i++) {
-        dye[i] *= rate;
-        // Remove dye when its value becomes very small
-        if (dye[i] < 0.0001f) dye[i] = 0.0f;
+void dissipate_dye(Field& dye, float rate) {
+    dye *= rate;
+
+    // Remove dye when its value becomes very small
+    for (int k = 0; k < dye.size(); k++) {
+        if (dye[k] < 0.0001f) dye[k] = 0.0f;
     }
 }
