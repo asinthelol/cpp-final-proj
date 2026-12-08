@@ -2,8 +2,8 @@
 #define CONFIG_H
 
 // === Grid Configuration ===
-const int NX{256};              // Grid width (number of cells in x-direction)
-const int NY{256};              // Grid height (number of cells in y-direction)
+const int NX{512};              // Grid width (number of cells in x-direction)
+const int NY{512};              // Grid height (number of cells in y-direction)
 const float DX{1.0f};           // Grid cell size (spatial resolution)
 const float DT{0.01f};          // Time step size (temporal resolution)
 

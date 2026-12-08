@@ -23,7 +23,7 @@ export function useMouseInput() {
     velocityY: 0,
   });
   
-  const lastTimeRef = useRef(Date.now());
+  const lastTimeRef = useRef(0); // set on pointer down
 
   const handlePointerDown = useCallback((event: React.PointerEvent) => {
     const rect = event.currentTarget.getBoundingClientRect();

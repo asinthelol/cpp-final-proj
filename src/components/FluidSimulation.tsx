@@ -15,12 +15,12 @@ export function FluidSimulation() {
   const [isColorful, setIsColorful] = useState(false);
   const [brushSize, setBrushSize] = useState(2);
   const [dyeAmount, setDyeAmount] = useState(0.4);
-  const [runSimulation, setRunSimulation] = useState(true);
+  const [runSimulation] = useState(true);
   const [fps, setFps] = useState(0);
   const [currentColor, setCurrentColor] = useState<[number, number, number]>(getWhiteColor());
   
   const containerRef = useRef<HTMLDivElement>(null);
-  const fpsTimeRef = useRef(Date.now());
+  const fpsTimeRef = useRef(0); // set on first update
   const fpsCountRef = useRef(0);
   const lastInjectionTimeRef = useRef(0);
   const injectionIntervalMs = 16; // Inject every ~16ms (60fps)
@@ -29,6 +29,7 @@ export function FluidSimulation() {
   const updateFPS = useCallback(() => {
     fpsCountRef.current++;
     const now = Date.now();
+    if (fpsTimeRef.current === 0) fpsTimeRef.current = now;
     const elapsed = now - fpsTimeRef.current;
     
     if (elapsed >= 1000) {
@@ -55,8 +56,7 @@ export function FluidSimulation() {
   // Handle mouse injection
   const handlePointerMove = useCallback((event: React.PointerEvent) => {
     handlers.onPointerMove(event);
-    updateFPS();
-    
+
     if (!module || !mouseState.isPressed) return;
     
     // Time-based injection for consistent dye flow
@@ -103,7 +103,7 @@ export function FluidSimulation() {
       scaledBrushSize,
       dyeAmount
     );
-  }, [module, mouseState, handlers, screenToGrid, currentColor, brushSize, dyeAmount, updateFPS, injectionIntervalMs]);
+  }, [module, mouseState, handlers, screenToGrid, currentColor, brushSize, dyeAmount, injectionIntervalMs]);
 
   const handleClear = useCallback(() => {
     if (module) {
@@ -143,6 +143,7 @@ export function FluidSimulation() {
       <FluidScene
         module={module}
         runSimulation={runSimulation}
+        onFrame={updateFPS}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlers.onPointerUp}

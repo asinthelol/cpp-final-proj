@@ -1,4 +1,5 @@
-export interface FluidModule extends EmscriptenModule {
+// Functions bound in src/cpp/bindings/wasm_bindings.cpp
+export interface FluidModule {
   // Initialize simulation (reset all fields to zero)
   init(): void;
   
@@ -34,18 +35,23 @@ export interface FluidModule extends EmscriptenModule {
   // Reset simulation to initial state
   reset(): void;
   
-  // Emscripten heap
+  // WASM memory as floats (exported via EXPORTED_RUNTIME_METHODS in build-wasm)
   HEAPF32: Float32Array;
 }
 
+// Options passed when creating the module
+export interface FluidModuleOptions {
+  locateFile?: (path: string) => string;
+}
+
 // Emscripten module factory function
-declare function createFluidModule(): Promise<FluidModule>;
+declare function createFluidModule(options?: FluidModuleOptions): Promise<FluidModule>;
 
 export default createFluidModule;
 
 // Extend window to include the WASM module loader
 declare global {
   interface Window {
-    createFluidModule?: () => Promise<FluidModule>;
+    createFluidModule?: typeof createFluidModule;
   }
 }

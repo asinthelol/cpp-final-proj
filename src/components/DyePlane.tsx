@@ -9,9 +9,11 @@ import type { FluidModule } from '../types/wasm';
 interface DyePlaneProps {
   module: FluidModule;
   runSimulation: boolean;
+  // Called once per rendered frame (used for the FPS counter)
+  onFrame?: () => void;
 }
 
-export function DyePlane({ module, runSimulation }: DyePlaneProps) {
+export function DyePlane({ module, runSimulation, onFrame }: DyePlaneProps) {
   const meshRef = useRef<THREE.Mesh>(null);
   const materialRef = useRef<THREE.ShaderMaterial>(null);
   
@@ -43,93 +45,34 @@ export function DyePlane({ module, runSimulation }: DyePlaneProps) {
     };
   }, [gridWidth, gridHeight, gridSize]);
 
-  // Allocate WASM buffers for fast copy (allocate once, reuse every frame)
-  const wasmBuffers = useMemo(() => {
-    const bytesPerBuffer = gridSize * 4; // 4 bytes per float
-    const _malloc = (module as any)._malloc;
-    
-    if (!_malloc) {
-      console.warn('_malloc not available, will use fallback method');
-      return null;
-    }
-    
-    return {
-      rPtr: _malloc(bytesPerBuffer),
-      gPtr: _malloc(bytesPerBuffer),
-      bPtr: _malloc(bytesPerBuffer),
-    };
-  }, [gridSize, module]);
-
-  // Cleanup textures and WASM buffers on unmount
+  // Cleanup textures on unmount
   useEffect(() => {
     return () => {
       textures.dyeR.dispose();
       textures.dyeG.dispose();
       textures.dyeB.dispose();
-      
-      // Free WASM memory
-      if (wasmBuffers) {
-        const _free = (module as any)._free;
-        if (_free) {
-          _free(wasmBuffers.rPtr);
-          _free(wasmBuffers.gPtr);
-          _free(wasmBuffers.bPtr);
-        }
-      }
     };
-  }, [textures, wasmBuffers, module]);
+  }, [textures]);
+
+  // Copy one dye grid out of WASM memory into a texture
+  const copyDye = (texture: THREE.DataTexture, ptr: number) => {
+    // ptr is in bytes, HEAPF32 is indexed by float (4 bytes)
+    const offset = ptr / 4;
+    (texture.image.data as Float32Array).set(module.HEAPF32.subarray(offset, offset + gridSize));
+    texture.needsUpdate = true;
+  };
 
   // Animation loop. update simulation and textures
   useFrame(() => {
+    onFrame?.();
     if (!runSimulation) return;
-    
+
     // Run one simulation step
     module.step();
-    
-    // Update texture data
-    const dyeRImage = textures.dyeR.image.data as Float32Array;
-    const dyeGImage = textures.dyeG.image.data as Float32Array;
-    const dyeBImage = textures.dyeB.image.data as Float32Array;
-    
-    // Try HEAPF32 access first
-    const heapF32 = (module as any).HEAPF32;
-    
-    if (heapF32) {
-      // Direct memory view
-      const dyeRPtr = module.getDyeRPtr();
-      const dyeGPtr = module.getDyeGPtr();
-      const dyeBPtr = module.getDyeBPtr();
-      
-      const dyeROffset = dyeRPtr / 4;
-      const dyeGOffset = dyeGPtr / 4;
-      const dyeBOffset = dyeBPtr / 4;
-      
-      dyeRImage.set(heapF32.subarray(dyeROffset, dyeROffset + gridSize));
-      dyeGImage.set(heapF32.subarray(dyeGOffset, dyeGOffset + gridSize));
-      dyeBImage.set(heapF32.subarray(dyeBOffset, dyeBOffset + gridSize));
-    } else {
-      // Fallback to getValue (slower)
-      const getValue = (module as any).getValue;
-      if (!getValue) {
-        console.error('No memory access method available');
-        return;
-      }
-      
-      const dyeRPtr = module.getDyeRPtr();
-      const dyeGPtr = module.getDyeGPtr();
-      const dyeBPtr = module.getDyeBPtr();
-      
-      for (let i = 0; i < gridSize; i++) {
-        const offset = i * 4;
-        dyeRImage[i] = getValue(dyeRPtr + offset, 'float');
-        dyeGImage[i] = getValue(dyeGPtr + offset, 'float');
-        dyeBImage[i] = getValue(dyeBPtr + offset, 'float');
-      }
-    }
-    
-    textures.dyeR.needsUpdate = true;
-    textures.dyeG.needsUpdate = true;
-    textures.dyeB.needsUpdate = true;
+
+    copyDye(textures.dyeR, module.getDyeRPtr());
+    copyDye(textures.dyeG, module.getDyeGPtr());
+    copyDye(textures.dyeB, module.getDyeBPtr());
   });
 
   return (

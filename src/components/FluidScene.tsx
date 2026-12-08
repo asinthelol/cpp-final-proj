@@ -7,6 +7,7 @@ import type { FluidModule } from '../types/wasm';
 interface FluidSceneProps {
   module: FluidModule;
   runSimulation: boolean;
+  onFrame?: () => void;
   onPointerDown: (event: React.PointerEvent) => void;
   onPointerMove: (event: React.PointerEvent) => void;
   onPointerUp: (event: React.PointerEvent) => void;
@@ -16,6 +17,7 @@ interface FluidSceneProps {
 export function FluidScene({
   module,
   runSimulation,
+  onFrame,
   onPointerDown,
   onPointerMove,
   onPointerUp,
@@ -48,7 +50,7 @@ export function FluidScene({
         onPointerUp={onPointerUp}
         onPointerLeave={onPointerLeave}
       >
-        <DyePlane module={module} runSimulation={runSimulation} />
+        <DyePlane module={module} runSimulation={runSimulation} onFrame={onFrame} />
       </Canvas>
     </div>
   );

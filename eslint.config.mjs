@@ -12,7 +12,17 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Emscripten SDK and its generated output
+    "emsdk/**",
+    "public/wasm/**",
+    // Editor/agent tooling, not part of the app
+    ".github/**",
   ]),
+  // Build scripts are plain Node (CommonJS), so require() is fine there
+  {
+    files: ["scripts/**/*.js"],
+    rules: { "@typescript-eslint/no-require-imports": "off" },
+  },
 ]);
 
 export default eslintConfig;

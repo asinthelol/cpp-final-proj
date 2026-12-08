@@ -18,7 +18,7 @@ try {
     stdio: 'inherit',
     cwd: path.join(__dirname, '..')
   });
-} catch (error) {
+} catch {
   console.error('Compilation failed!');
   process.exit(1);
 }

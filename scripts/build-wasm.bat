@@ -76,7 +76,7 @@ call em++ src\cpp\bindings\wasm_bindings.cpp ^
   -s WASM=1 ^
   -s MODULARIZE=1 ^
   -s EXPORT_NAME="createFluidModule" ^
-  -s EXPORTED_RUNTIME_METHODS="[\"ccall\",\"cwrap\",\"getValue\",\"setValue\"]" ^
+  -s EXPORTED_RUNTIME_METHODS="[\"ccall\",\"cwrap\",\"getValue\",\"setValue\",\"HEAPF32\"]" ^
   -s ALLOW_MEMORY_GROWTH=1 ^
   -s EXPORTED_FUNCTIONS="[\"_malloc\",\"_free\"]" ^
   -s INITIAL_MEMORY=33554432 ^

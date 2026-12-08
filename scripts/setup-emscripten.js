@@ -9,7 +9,7 @@ function runCommand(command, cwd = process.cwd()) {
   try {
     execSync(command, { stdio: 'inherit', cwd });
     return true;
-  } catch (error) {
+  } catch {
     return false;
   }
 }
