@@ -1,16 +1,7 @@
 #include "core/state.h"
 
-// Initialize state vectors
-vector<float> u(NX * NY, 0.0f);
-vector<float> v(NX * NY, 0.0f);
-vector<float> u_temp(NX * NY);
-vector<float> v_temp(NX * NY);
-vector<float> pressure(NX * NY, 0.0f);
-vector<float> divergence(NX * NY, 0.0f);
-vector<float> vorticity(NX * NY, 0.0f);
-vector<float> dye_r(NX * NY, 0.0f);
-vector<float> dye_g(NX * NY, 0.0f);
-vector<float> dye_b(NX * NY, 0.0f);
-vector<float> dye_r_temp(NX * NY);
-vector<float> dye_g_temp(NX * NY);
-vector<float> dye_b_temp(NX * NY);
+// Every grid starts at NX * NY cells, all zero
+Field u, v, u_temp, v_temp;
+Field pressure, divergence, vorticity;
+Field dye_r, dye_g, dye_b;
+Field dye_r_temp, dye_g_temp, dye_b_temp;
