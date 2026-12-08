@@ -1,5 +1,5 @@
-#include "advection.h"
-#include "../../utils/boundary.h"
+#include "physics/advection.h"
+#include "utils/boundary.h"
 #include <algorithm>
 
 // Trace back from cell (i, j) and bilinearly sample the field there

@@ -1,5 +1,5 @@
-#include "pressure.h"
-#include "../../utils/boundary.h"
+#include "physics/pressure.h"
+#include "utils/boundary.h"
 
 void compute_divergence(const vector<float>& u, const vector<float>& v, vector<float>& divergence) {
     for (int j = 1; j < NY - 1; j++) {
