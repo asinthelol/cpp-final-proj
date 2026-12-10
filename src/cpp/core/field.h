@@ -2,6 +2,7 @@
 #define FIELD_H
 
 #include <memory>
+#include <utility>
 #include "core/config.h"
 
 // Stores a grid of float values (velocity, pressure, dye, etc.)
@@ -32,6 +33,12 @@ public:
 
     // Sets all cells to the given value
     void fill(float value);
+
+    // Trades memory with another Field (fast, nothing is copied)
+    void swap(Field& other) noexcept {
+        std::swap(size_, other.size_);
+        values_.swap(other.values_);
+    }
 
     // Returns the number of cells
     int size() const { return size_; }
