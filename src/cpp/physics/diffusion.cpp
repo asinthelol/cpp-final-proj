@@ -10,6 +10,9 @@ static float jacobi_step(const Field& old, const Field& cur,
 }
 
 void diffuse(Field& u, Field& v, float viscosity, float dt) {
+    // Skip when the blur per step is too small to see
+    if (viscosity * dt / (DX * DX) < MIN_DIFFUSION) return;
+
     float alpha = DX * DX / (viscosity * dt);
     float beta = 4.0f + alpha;
 
