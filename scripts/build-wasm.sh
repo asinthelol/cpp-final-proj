@@ -38,6 +38,8 @@ em++ src/cpp/bindings/wasm_bindings.cpp \
   -I src/cpp \
   -o $OUTPUT_DIR/fluid_physics.js \
   -O3 \
+  -flto \
+  -msimd128 \
   -fexceptions \
   -s WASM=1 \
   -s MODULARIZE=1 \
