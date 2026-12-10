@@ -26,7 +26,9 @@ void solve_pressure(Field& pressure, const Field& divergence) {
         }
 
         set_pressure_boundary(p_new);
-        pressure = p_new;
+
+        // Make the new pressure current without copying
+        pressure.swap(p_new);
     }
 }
 

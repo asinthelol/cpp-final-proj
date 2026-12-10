@@ -26,6 +26,7 @@ void diffuse(Field& u, Field& v, float viscosity, float dt) {
         set_boundary_conditions(u_new, v_new);
     }
 
-    u = u_new;
-    v = v_new;
+    // Make the result current without copying
+    u.swap(u_new);
+    v.swap(v_new);
 }

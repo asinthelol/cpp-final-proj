@@ -14,7 +14,7 @@ void simulate_step() {
     // 2. Viscosity
     diffuse(u, v, VISCOSITY, DT);
 
-    // 3. Velocity moves itself (advect copies the result back into u and v)
+    // 3. Velocity moves itself
     advect(u, v, u_temp, v_temp, DT);
 
     // 4. Remove compression
@@ -23,9 +23,7 @@ void simulate_step() {
     project(u, v, pressure);
 
     // 5. Dye follows the flow
-    advect_dye(dye_r, dye_r_temp, u, v, DT);
-    advect_dye(dye_g, dye_g_temp, u, v, DT);
-    advect_dye(dye_b, dye_b_temp, u, v, DT);
+    advect_dye(dye_r, dye_g, dye_b, dye_r_temp, dye_g_temp, dye_b_temp, u, v, DT);
 
     // 6. Dye fades
     dissipate_dye(dye_r, DYE_DISSIPATION);
