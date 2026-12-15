@@ -42,6 +42,9 @@ next-env.d.ts
 
 .vscode
 
+# native build (make exe)
+/bin
+
 # emscripten
 /emsdk
 /public/wasm/*.wasm

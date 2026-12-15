@@ -43,6 +43,18 @@ This runs `scripts/build-wasm.bat` on Windows and `scripts/build-wasm.sh` everyw
 
 `npm run build` compiles the WebAssembly and then builds the site for production.
 
+### Running the C++ on its own
+
+The physics also builds as a normal program, no browser needed. It runs 1000 steps and prints its progress. On Linux, macOS or WSL:
+
+```bash
+bash SETUP_ONCE.sh   # installs g++ and make if you don't have them
+make exe
+./bin/main
+```
+
+`make clean` deletes the build files.
+
 ## How To Use
 
 1. Click and drag on the screen to paint fluid.
